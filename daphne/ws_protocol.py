@@ -256,7 +256,7 @@ class WebSocketProtocol(WebSocketServerProtocol):
             self.serverAccept()
         logger.debug("Sent WebSocket packet to client for %s", self.client_addr)
         if binary:
-            self.sendMessage(content, binary)
+            self.sendMessage(content, not binary)
         else:
             self.sendMessage(content.encode("utf8"), binary)
 
