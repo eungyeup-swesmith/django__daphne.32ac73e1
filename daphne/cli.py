@@ -195,11 +195,11 @@ class CommandLineInterface:
         Return the default host header from which the remote hostname/ip
         will be extracted.
         """
+        if args.proxy_headers:
+            return "X-Forwarded-Port"
         if args.proxy_headers_port:
             self._check_proxy_headers_passed(argument=self.arg_proxy_port, args=args)
             return args.proxy_headers_port
-        if args.proxy_headers:
-            return "X-Forwarded-Port"
 
     def run(self, args):
         """
