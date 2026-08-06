@@ -202,7 +202,7 @@ class WebSocketProtocol(WebSocketServerProtocol):
                     % (message,)
                 )
             if message.get("bytes", None):
-                self.serverSend(message["bytes"], True)
+                self.serverSend(message["bytes"], False)
             if message.get("text", None):
                 self.serverSend(message["text"], False)
 
