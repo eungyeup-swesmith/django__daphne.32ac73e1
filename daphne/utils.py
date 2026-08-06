@@ -49,14 +49,11 @@ def parse_x_forwarded_for(
     if not address_header_name:
         return original_addr, original_scheme
 
-    # Convert twisted-style headers into dicts
     if isinstance(headers, Headers):
         headers = dict(headers.getAllRawHeaders())
 
-    # Lowercase all header names in the dict
     headers = {name.lower(): values for name, values in headers.items()}
 
-    # Make sure header names are bytes (values are checked in header_value)
     assert all(isinstance(name, bytes) for name in headers.keys())
 
     address_header_name = address_header_name.lower().encode("utf-8")
@@ -66,13 +63,11 @@ def parse_x_forwarded_for(
         address_value = header_value(headers, address_header_name)
 
         if "," in address_value:
-            address_value = address_value.split(",")[0].strip()
+            address_value = address_value.split(",")[-1].strip()
 
         result_addr = [address_value, 0]
 
         if port_header_name:
-            # We only want to parse the X-Forwarded-Port header if we also parsed the X-Forwarded-For
-            # header to avoid inconsistent results.
             port_header_name = port_header_name.lower().encode("utf-8")
             if port_header_name in headers:
                 port_value = header_value(headers, port_header_name)
