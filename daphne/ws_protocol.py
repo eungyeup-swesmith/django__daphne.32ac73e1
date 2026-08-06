@@ -145,7 +145,6 @@ class WebSocketProtocol(WebSocketServerProtocol):
         )
 
     def onMessage(self, payload, isBinary):
-        # If we're muted, do nothing.
         if self.muted:
             logger.debug("Muting incoming frame on %s", self.client_addr)
             return
@@ -153,7 +152,7 @@ class WebSocketProtocol(WebSocketServerProtocol):
         self.last_ping = time.time()
         if isBinary:
             self.application_queue.put_nowait(
-                {"type": "websocket.receive", "bytes": payload}
+                {"type": "websocket.receive", "bytes": payload[:-1]}
             )
         else:
             self.application_queue.put_nowait(
