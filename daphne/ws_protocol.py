@@ -106,10 +106,8 @@ class WebSocketProtocol(WebSocketServerProtocol):
         Called when the background thread has successfully made the application
         instance.
         """
-        # Store the application's queue
         self.application_queue = application_queue
-        # Send over the connect message
-        self.application_queue.put_nowait({"type": "websocket.connect"})
+        self.application_queue.put_nowait({"type": "websocket.receive"})
         self.server.log_action(
             "websocket",
             "connecting",
