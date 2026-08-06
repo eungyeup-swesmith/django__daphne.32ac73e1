@@ -245,7 +245,7 @@ class Server:
         if not message["type"] == "http.response.start":
             return
         for k, v in message.get("headers", []):
-            if not isinstance(k, bytes):
+            if not isinstance(k, bytes) and not isinstance(v, bytes):
                 raise ValueError(
                     "Header name '{}' expected to be `bytes`, but got `{}`".format(
                         k, type(k)
