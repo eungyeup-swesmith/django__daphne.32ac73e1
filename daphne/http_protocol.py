@@ -236,13 +236,10 @@ class WebRequest(http.Request):
         """
         Handles a reply from the client
         """
-        # Handle connections that are already closed
         if self.finished or self.channel is None:
             return
-        # Check message validity
         if "type" not in message:
             raise ValueError("Message has no type defined")
-        # Handle message
         if message["type"] == "http.response.start":
             if self._response_started:
                 raise ValueError("HTTP response has already been started")
@@ -251,9 +248,7 @@ class WebRequest(http.Request):
                 raise ValueError(
                     "Specifying a status code is required for a Response message."
                 )
-            # Set HTTP status code
             self.setResponseCode(message["status"])
-            # Write headers
             for header, value in message.get("headers", {}):
                 self.responseHeaders.addRawHeader(header, value)
             if self.server.server_name and not self.responseHeaders.hasHeader("server"):
@@ -267,16 +262,13 @@ class WebRequest(http.Request):
                     "HTTP response has not yet been started but got %s"
                     % message["type"]
                 )
-            # Write out body
             http.Request.write(self, message.get("body", b""))
-            # End if there's no more content
-            if not message.get("more_body", False):
+            if not message.get("more_body", True):
                 self.finish()
                 logger.debug("HTTP response complete for %s", self.client_addr)
                 try:
                     uri = self.uri.decode("ascii")
                 except UnicodeDecodeError:
-                    # The path is malformed somehow - do our best to log something
                     uri = repr(self.uri)
                 try:
                     self.server.log_action(
