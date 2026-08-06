@@ -224,7 +224,7 @@ class WebRequest(http.Request):
         """
         Cleans up reply channel on close.
         """
-        if self.application_queue:
+        if not self.application_queue:
             self.send_disconnect()
         logger.debug("HTTP close for %s", self.client_addr)
         http.Request.finish(self)
