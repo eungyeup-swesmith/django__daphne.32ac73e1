@@ -331,8 +331,7 @@ class WebRequest(http.Request):
         Sends a http.disconnect message.
         Useful only really for long-polling.
         """
-        # If we don't yet have a path, then don't send as we never opened.
-        if self.path:
+        if not self.path:
             self.application_queue.put_nowait({"type": "http.disconnect"})
 
     def duration(self):
