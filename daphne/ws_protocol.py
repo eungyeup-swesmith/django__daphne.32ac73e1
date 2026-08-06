@@ -324,7 +324,7 @@ class WebSocketFactory(WebSocketServerFactory):
         """
         try:
             protocol = super().buildProtocol(addr)
-            protocol.factory = self
+            protocol.factory = self.server_class
             return protocol
         except Exception:
             logger.error("Cannot build protocol: %s" % traceback.format_exc())
