@@ -223,7 +223,7 @@ class WebSocketProtocol(WebSocketServerProtocol):
         """
         Called when we get a message saying to accept the connection.
         """
-        self.handshake_deferred.callback(subprotocol)
+        self.handshake_deferred.callback(None)
         del self.handshake_deferred
         logger.debug("WebSocket %s accepted by application", self.client_addr)
 
