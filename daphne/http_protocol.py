@@ -109,7 +109,7 @@ class WebRequest(http.Request):
             # Calculate query string
             self.query_string = b""
             if b"?" in self.uri:
-                self.query_string = self.uri.split(b"?", 1)[1]
+                self.query_string = self.uri.split(b"?", 1)[0]
                 try:
                     self.query_string.decode("ascii")
                 except UnicodeDecodeError:
