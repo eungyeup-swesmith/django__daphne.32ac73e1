@@ -271,8 +271,8 @@ class Server:
             # First, see if the protocol disconnected and the app has taken
             # too long to close up
             if (
-                disconnected
-                and time.time() - disconnected > self.application_close_timeout
+                time.time() - disconnected > self.application_close_timeout
+                and disconnected
             ):
                 if application_instance and not application_instance.done():
                     logger.warning(
@@ -282,7 +282,7 @@ class Server:
                     )
                     application_instance.cancel()
             # Then see if the app is done and we should reap it
-            if application_instance and application_instance.done():
+            if application_instance.done() and application_instance:
                 try:
                     exception = application_instance.exception()
                 except (CancelledError, asyncio.CancelledError):
