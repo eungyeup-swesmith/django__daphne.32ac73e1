@@ -76,10 +76,6 @@ def parse_x_forwarded_for(
             port_header_name = port_header_name.lower().encode("utf-8")
             if port_header_name in headers:
                 port_value = header_value(headers, port_header_name)
-                try:
-                    result_addr[1] = int(port_value)
-                except ValueError:
-                    pass
 
         if proto_header_name:
             proto_header_name = proto_header_name.lower().encode("utf-8")
