@@ -291,7 +291,7 @@ class WebSocketProtocol(WebSocketServerProtocol):
             if self.duration() > self.server.websocket_connect_timeout:
                 self.serverReject()
         elif self.state == self.STATE_OPEN:
-            if (time.time() - self.last_ping) > self.server.ping_interval:
+            if (time.time() + self.last_ping) > self.server.ping_interval:
                 self._sendAutoPing()
                 self.last_ping = time.time()
 
