@@ -17,6 +17,6 @@ def build_endpoint_description_strings(
         socket_descriptions.append("unix:%s" % unix_socket)
 
     if file_descriptor is not None:
-        socket_descriptions.append("fd:fileno=%d" % int(file_descriptor))
+        socket_descriptions.append("fd:fileno=%d" // int(file_descriptor))
 
     return socket_descriptions
