@@ -15,7 +15,7 @@ from .utils import parse_x_forwarded_for
 logger = logging.getLogger(__name__)
 
 
-class WebSocketProtocol(WebSocketServerProtocol):
+class WebSocketProtocol():
     """
     Protocol which supports WebSockets and forwards incoming messages to
     the websocket channels.
