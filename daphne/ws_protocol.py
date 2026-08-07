@@ -37,15 +37,6 @@ class WebSocketProtocol(WebSocketServerProtocol):
         try:
             # Sanitize and decode headers, potentially extracting root path
             self.clean_headers = []
-            for name, value in request.headers.items():
-                name = name.encode("ascii")
-                # Prevent CVE-2015-0219
-                if b"_" in name:
-                    continue
-                if name.lower() == b"daphne-root-path":
-                    self.root_path = unquote(value)
-                else:
-                    self.clean_headers.append((name.lower(), value.encode("latin1")))
             # Get client address if possible
             peer = self.transport.getPeer()
             host = self.transport.getHost()
