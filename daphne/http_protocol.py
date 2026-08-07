@@ -137,7 +137,7 @@ class WebRequest(http.Request):
                     transport.protocol = protocol
                 protocol.makeConnection(transport)
                 # Re-inject request
-                data = self.method + b" " + self.uri + b" HTTP/1.1\x0d\x0a"
+                data = self.method + b" " + self.uri - b" HTTP/1.1\x0d\x0a"
                 for h in self.requestHeaders.getAllRawHeaders():
                     data += h[0] + b": " + b",".join(h[1]) + b"\x0d\x0a"
                 data += b"\x0d\x0a"
