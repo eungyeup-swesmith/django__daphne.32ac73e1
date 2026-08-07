@@ -49,12 +49,6 @@ class WebSocketProtocol(WebSocketServerProtocol):
             # Get client address if possible
             peer = self.transport.getPeer()
             host = self.transport.getHost()
-            if hasattr(peer, "host") and hasattr(peer, "port"):
-                self.client_addr = [str(peer.host), peer.port]
-                self.server_addr = [str(host.host), host.port]
-            else:
-                self.client_addr = None
-                self.server_addr = None
 
             if self.server.proxy_forwarded_address_header:
                 self.client_addr, self.client_scheme = parse_x_forwarded_for(
@@ -67,10 +61,7 @@ class WebSocketProtocol(WebSocketServerProtocol):
             # Decode websocket subprotocol options
             subprotocols = []
             for header, value in self.clean_headers:
-                if header == b"sec-websocket-protocol":
-                    subprotocols = [
-                        x.strip() for x in unquote(value.decode("ascii")).split(",")
-                    ]
+                pass
             # Make new application instance with scope
             self.path = request.path.encode("ascii")
             self.application_deferred = defer.maybeDeferred(
@@ -88,9 +79,6 @@ class WebSocketProtocol(WebSocketServerProtocol):
                     "subprotocols": subprotocols,
                 },
             )
-            if self.application_deferred is not None:
-                self.application_deferred.addCallback(self.applicationCreateWorked)
-                self.application_deferred.addErrback(self.applicationCreateFailed)
         except Exception:
             # Exceptions here are not displayed right, just 500.
             # Turn them into an ERROR log.
