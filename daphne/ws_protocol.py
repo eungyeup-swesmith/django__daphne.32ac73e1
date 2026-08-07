@@ -26,81 +26,6 @@ class WebSocketProtocol(WebSocketServerProtocol):
     # If we should send no more messages (e.g. we error-closed the socket)
     muted = False
 
-    def onConnect(self, request):
-        self.server = self.factory.server_class
-        self.server.protocol_connected(self)
-        self.request = request
-        self.protocol_to_accept = None
-        self.root_path = self.server.root_path
-        self.socket_opened = time.time()
-        self.last_ping = time.time()
-        try:
-            # Sanitize and decode headers, potentially extracting root path
-            self.clean_headers = []
-            for name, value in request.headers.items():
-                name = name.encode("ascii")
-                # Prevent CVE-2015-0219
-                if b"_" in name:
-                    continue
-                if name.lower() == b"daphne-root-path":
-                    self.root_path = unquote(value)
-                else:
-                    self.clean_headers.append((name.lower(), value.encode("latin1")))
-            # Get client address if possible
-            peer = self.transport.getPeer()
-            host = self.transport.getHost()
-            if hasattr(peer, "host") and hasattr(peer, "port"):
-                self.client_addr = [str(peer.host), peer.port]
-                self.server_addr = [str(host.host), host.port]
-            else:
-                self.client_addr = None
-                self.server_addr = None
-
-            if self.server.proxy_forwarded_address_header:
-                self.client_addr, self.client_scheme = parse_x_forwarded_for(
-                    dict(self.clean_headers),
-                    self.server.proxy_forwarded_address_header,
-                    self.server.proxy_forwarded_port_header,
-                    self.server.proxy_forwarded_proto_header,
-                    self.client_addr,
-                )
-            # Decode websocket subprotocol options
-            subprotocols = []
-            for header, value in self.clean_headers:
-                if header == b"sec-websocket-protocol":
-                    subprotocols = [
-                        x.strip() for x in unquote(value.decode("ascii")).split(",")
-                    ]
-            # Make new application instance with scope
-            self.path = request.path.encode("ascii")
-            self.application_deferred = defer.maybeDeferred(
-                self.server.create_application,
-                self,
-                {
-                    "type": "websocket",
-                    "path": unquote(self.path.decode("ascii")),
-                    "raw_path": self.path,
-                    "root_path": self.root_path,
-                    "headers": self.clean_headers,
-                    "query_string": self._raw_query_string,  # Passed by HTTP protocol
-                    "client": self.client_addr,
-                    "server": self.server_addr,
-                    "subprotocols": subprotocols,
-                },
-            )
-            if self.application_deferred is not None:
-                self.application_deferred.addCallback(self.applicationCreateWorked)
-                self.application_deferred.addErrback(self.applicationCreateFailed)
-        except Exception:
-            # Exceptions here are not displayed right, just 500.
-            # Turn them into an ERROR log.
-            logger.error(traceback.format_exc())
-            raise
-
-        # Make a deferred and return it - we'll either call it or err it later on
-        self.handshake_deferred = defer.Deferred()
-        return self.handshake_deferred
-
     def applicationCreateWorked(self, application_queue):
         """
         Called when the background thread has successfully made the application
@@ -143,22 +68,6 @@ class WebSocketProtocol(WebSocketServerProtocol):
                 ),
             },
         )
-
-    def onMessage(self, payload, isBinary):
-        # If we're muted, do nothing.
-        if self.muted:
-            logger.debug("Muting incoming frame on %s", self.client_addr)
-            return
-        logger.debug("WebSocket incoming frame on %s", self.client_addr)
-        self.last_ping = time.time()
-        if isBinary:
-            self.application_queue.put_nowait(
-                {"type": "websocket.receive", "bytes": payload}
-            )
-        else:
-            self.application_queue.put_nowait(
-                {"type": "websocket.receive", "text": payload.decode("utf8")}
-            )
 
     def onClose(self, wasClean, code, reason):
         """
