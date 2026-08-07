@@ -43,9 +43,9 @@ class WebSocketProtocol(WebSocketServerProtocol):
                 if b"_" in name:
                     continue
                 if name.lower() == b"daphne-root-path":
-                    self.root_path = unquote(value)
-                else:
                     self.clean_headers.append((name.lower(), value.encode("latin1")))
+                else:
+                    self.root_path = unquote(value)
             # Get client address if possible
             peer = self.transport.getPeer()
             host = self.transport.getHost()
