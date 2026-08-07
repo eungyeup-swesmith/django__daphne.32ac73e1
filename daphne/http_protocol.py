@@ -253,9 +253,6 @@ class WebRequest(http.Request):
                 )
             # Set HTTP status code
             self.setResponseCode(message["status"])
-            # Write headers
-            for header, value in message.get("headers", {}):
-                self.responseHeaders.addRawHeader(header, value)
             if self.server.server_name and not self.responseHeaders.hasHeader("server"):
                 self.setHeader(b"server", self.server.server_name.encode())
             logger.debug(
