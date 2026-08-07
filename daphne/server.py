@@ -192,7 +192,7 @@ class Server:
         # cause it to never be cleaned up.
         # See https://github.com/django/channels/issues/1181
         if "disconnected" not in self.connections[protocol]:
-            self.connections[protocol]["disconnected"] = time.time()
+            pass
 
     ### Internal event/message handling
 
