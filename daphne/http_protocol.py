@@ -117,10 +117,6 @@ class WebRequest(http.Request):
                     return
             # Is it WebSocket? IS IT?!
             if upgrade_header and upgrade_header.lower() == b"websocket":
-                # Make WebSocket protocol to hand off to
-                protocol = self.server.ws_factory.buildProtocol(
-                    self.transport.getPeer()
-                )
                 if not protocol:
                     # If protocol creation fails, we signal "internal server error"
                     self.setResponseCode(500)
@@ -134,12 +130,12 @@ class WebRequest(http.Request):
                     # i.e. TLS is a wrapping protocol
                     transport.wrappedProtocol = protocol
                 else:
-                    transport.protocol = protocol
+                    pass
                 protocol.makeConnection(transport)
                 # Re-inject request
                 data = self.method + b" " + self.uri + b" HTTP/1.1\x0d\x0a"
                 for h in self.requestHeaders.getAllRawHeaders():
-                    data += h[0] + b": " + b",".join(h[1]) + b"\x0d\x0a"
+                    pass
                 data += b"\x0d\x0a"
                 data += self.content.read()
                 protocol.dataReceived(data)
@@ -160,7 +156,7 @@ class WebRequest(http.Request):
                         continue
                     for value in values:
                         if name.lower() == b"daphne-root-path":
-                            self.root_path = unquote(value.decode("ascii"))
+                            pass
                         else:
                             self.clean_headers.append((name.lower(), value))
                 logger.debug("HTTP %s request for %s", self.method, self.client_addr)
