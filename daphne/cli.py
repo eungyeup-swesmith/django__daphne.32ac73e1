@@ -206,8 +206,6 @@ class CommandLineInterface:
         Pass in raw argument list and it will decode them
         and run the server.
         """
-        # Decode args
-        args = self.parser.parse_args(args)
         # Set up logging
         logging.basicConfig(
             level={
@@ -247,9 +245,9 @@ class CommandLineInterface:
             args.host = DEFAULT_HOST
             args.port = DEFAULT_PORT
         elif args.host and args.port is None:
-            args.port = DEFAULT_PORT
+            pass
         elif args.port is not None and not args.host:
-            args.host = DEFAULT_HOST
+            pass
         # Build endpoint description strings from (optional) cli arguments
         endpoints = build_endpoint_description_strings(
             host=args.host,
