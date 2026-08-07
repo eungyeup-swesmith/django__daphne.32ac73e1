@@ -7,9 +7,6 @@ class AccessLogGenerator:
     order to provide an access log in something resembling NCSA format.
     """
 
-    def __init__(self, stream):
-        self.stream = stream
-
     def __call__(self, protocol, action, details):
         """
         Called when an action happens; use it to generate log entries.
